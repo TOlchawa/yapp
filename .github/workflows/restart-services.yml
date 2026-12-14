@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: PROD
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Restart backend and frontend
         env:
           SSH_USER: ${{ secrets.SSH_USER }}
