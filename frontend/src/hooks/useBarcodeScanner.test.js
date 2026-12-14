@@ -5,13 +5,15 @@ import { BrowserMultiFormatReader } from '@zxing/browser';
 
 vi.mock('@zxing/browser', () => {
   return {
-    BrowserMultiFormatReader: vi.fn().mockImplementation(() => ({
-      decodeFromVideoDevice: vi.fn((deviceId, video, cb) => {
-        cb({ getText: () => '123456' }, null);
-        return Promise.resolve();
-      }),
-      reset: vi.fn(),
-    })),
+    BrowserMultiFormatReader: vi.fn(function BrowserMultiFormatReader() {
+      return {
+        decodeFromVideoDevice: vi.fn((deviceId, video, cb) => {
+          cb({ getText: () => '123456' }, null);
+          return Promise.resolve();
+        }),
+        reset: vi.fn(),
+      };
+    }),
   };
 });
 
