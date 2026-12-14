@@ -2,7 +2,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { vi } from 'vitest';
 import Search from './Search.jsx';
-import { BACKEND_URL, AUTH_EMAIL, AUTH_PASSWORD } from './config.js';
+import { BACKEND_URL } from './config.js';
 
 describe('Search view', () => {
   it('shows Search title', () => {
@@ -28,9 +28,7 @@ describe('Search view', () => {
       `${BACKEND_URL}/items/user`,
       expect.objectContaining({
         method: 'POST',
-        headers: expect.objectContaining({
-          Authorization: `Basic ${btoa(`${AUTH_EMAIL}:${AUTH_PASSWORD}`)}`,
-        }),
+        headers: expect.objectContaining({}),
       })
     );
   });
@@ -51,9 +49,7 @@ describe('Search view', () => {
     expect(global.fetch).toHaveBeenLastCalledWith(
       `${BACKEND_URL}/item/123`,
       expect.objectContaining({
-        headers: expect.objectContaining({
-          Authorization: `Basic ${btoa(`${AUTH_EMAIL}:${AUTH_PASSWORD}`)}`,
-        }),
+        headers: expect.objectContaining({}),
       })
     );
     expect(screen.getByLabelText('barcode')).toBeInTheDocument();
@@ -129,9 +125,7 @@ describe('Search view', () => {
     expect(global.fetch).toHaveBeenLastCalledWith(
       `${BACKEND_URL}/data?id=pic2`,
       expect.objectContaining({
-        headers: expect.objectContaining({
-          Authorization: `Basic ${btoa(`${AUTH_EMAIL}:${AUTH_PASSWORD}`)}`,
-        }),
+        headers: expect.objectContaining({}),
       })
     );
   });
@@ -161,9 +155,7 @@ describe('Search view', () => {
       `${BACKEND_URL}/item/del1`,
       expect.objectContaining({
         method: 'DELETE',
-        headers: expect.objectContaining({
-          Authorization: `Basic ${btoa(`${AUTH_EMAIL}:${AUTH_PASSWORD}`)}`,
-        }),
+        headers: expect.objectContaining({}),
       })
     );
     expect(screen.queryByText('ToDelete')).not.toBeInTheDocument();

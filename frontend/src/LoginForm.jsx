@@ -23,7 +23,8 @@ import Friends from './Friends.jsx';
 import Data from './Data.jsx';
 import Logs from './Logs.jsx';
 
-import { BACKEND_URL, AUTH_EMAIL, AUTH_PASSWORD } from './config.js';
+import { BACKEND_URL } from './config.js';
+import { clearAuthToken, setAuthToken } from './backend.js';
 
 function clearLegacyCredentialCookies() {
   document.cookie = 'email=; Max-Age=0; path=/';
@@ -60,6 +61,10 @@ export default function LoginForm({ onLogin }) {
         throw new Error('login failed');
       }
       const data = await response.json();
+      if (!data.jwtToken) {
+        throw new Error('missing authentication token');
+      }
+      setAuthToken(data.jwtToken);
       dispatch(setUserInfo(data.user));
       clearLegacyCredentialCookies();
       if (onLogin) {
@@ -75,12 +80,10 @@ export default function LoginForm({ onLogin }) {
     setMessage('');
     try {
       const nickname = email.split('@')[0] || 'User';
-      const token = btoa(`${AUTH_EMAIL}:${AUTH_PASSWORD}`);
       const params = new URLSearchParams({ email, password, nickname });
       const response = await fetch(`${BACKEND_URL}/user`, {
         method: 'PUT',
         headers: {
-          Authorization: `Basic ${token}`,
           'Content-Type': 'application/x-www-form-urlencoded',
         },
         body: params,
@@ -97,6 +100,7 @@ export default function LoginForm({ onLogin }) {
 
   function handleLogout() {
     clearLegacyCredentialCookies();
+    clearAuthToken();
     setEmail('');
     setPassword('');
     dispatch(setUserInfo(null));

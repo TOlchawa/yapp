@@ -7,31 +7,26 @@ This project contains the code for the server-side (backend) of the application.
 Integration tests with the suffix `IT` require the application to be running locally. Ensure that the application is
 started before executing these tests.
 
-To start the application locally, run:
+To start the application locally, provide test-only credentials and a newly generated signing secret:
 
 ```bash
+export BACKEND_USERNAME='local-dev'
+export BACKEND_PASSWORD='choose-a-local-password'
+export JWT_SECRET="$(openssl rand -base64 48)"
 mvn spring-boot:run
 ```
 
-## Setting Up Redis with Spring Boot
+`MONGODB_URI` defaults to `mongodb://localhost:27017/yapp-db`. Set `MONGODB_URI`, `REDIS_HOST`, `REDIS_PORT`, and `REDIS_PASSWORD` for other local services. Never commit real values.
 
-To configure Redis in your Spring Boot application, add the following settings to your `application.yml` file:
+## Redis
 
-```yaml
-spring:
-  redis:
-    host: localhost
-    port: 6379
-    password:
-    database: 0
-```
-
-Ensure that Redis is running locally on port `6379` before starting the application. You can start Redis using Docker
-with:
+Redis runs at `localhost:6379` by default. Start a local instance with:
 
 ```bash
 docker run --name redis -d -p 6379:6379 redis
 ```
+
+Set `REDIS_PASSWORD` when the target Redis instance requires authentication.
 
 ### MongoDB and Redis CLI
 
@@ -47,12 +42,15 @@ mongosh --password **** --username admin
 redis-cli --user default --pass ****
 ```
 
-## Certificates Generate
+## JWT configuration
 
-```aiignore
-openssl genpkey -algorithm RSA -out private.pem -pkeyopt rsa_keygen_bits:2048
-openssl rsa -pubout -in private.pem -out public.pem
+Login returns a signed HS256 token valid for ten hours. The frontend keeps it only in memory and removes it on logout. `JWT_SECRET` is mandatory and must be a random value of at least 32 bytes. Generate a new value for each environment:
+
+```bash
+openssl rand -base64 48
 ```
+
+Changing the secret invalidates existing tokens. Do not reuse development secrets in production.
 
 ## Enabling CORS for Cross-Origin Requests
 
@@ -81,17 +79,16 @@ Now, your frontend running on a different host or port can access the backend en
 
 ## OpenAI Configuration
 
-The application can call OpenAI for text smoothing. Set the following properties in `application.yml` or as environment variables:
+OpenAI integration is optional. Configure it through environment variables:
 
-```yaml
-openai:
-  url: https://api.openai.com/v1/chat/completions
-  api-key: YOUR_API_KEY
-  organization: org-n9AnfI7a4lvpGr50hbypFLxB
-  project: proj_5ODKT8ABkqMtUdXihb10kbIX
+```bash
+export OPENAI_API_KEY='your-key'
+# Optional:
+export OPENAI_ORGANIZATION='your-organization-id'
+export OPENAI_PROJECT='your-project-id'
 ```
 
-The `organization` and `project` values are optional. If provided, they are sent as `OpenAI-Organization` and `OpenAI-Project` headers.
+Do not place API keys in `application.yml`.
 
 ### Answering questions
 

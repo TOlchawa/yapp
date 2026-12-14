@@ -9,9 +9,9 @@ import org.springframework.context.annotation.Configuration;
 @Getter
 @Setter
 public class BackendAuthConfig {
-    @Value("${backend.user:admin}")
+    @Value("${spring.security.user.name}")
     private String user;
 
-    @Value("${backend.password:admin}")
+    @Value("${spring.security.user.password}")
     private String password;
 }

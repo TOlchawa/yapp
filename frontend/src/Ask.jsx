@@ -154,11 +154,7 @@ export default function Ask({ onBack = () => {} }) {
       <button type="button" onClick={questionId ? handleEdit : handleAsk}>
         {questionId ? 'Update' : 'Ask'}
       </button>
-      <button
-        type="button"
-        onClick={handleSmooth}
-        disabled={smoothDisabled}
-      >
+      <button type="button" onClick={handleSmooth} disabled={smoothDisabled}>
         Smooth
       </button>
       <button

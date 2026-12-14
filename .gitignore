@@ -42,3 +42,6 @@ node_modules/
 /frontend/frontend/package-lock.json
 /server/src/main/resources/keys/private.der
 /server/src/main/resources/keys/secret.txt
+
+# Private keys and local PEM credentials
+*.pem

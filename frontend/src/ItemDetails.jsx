@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { FaBarcode } from 'react-icons/fa';
-import { BACKEND_URL, AUTH_EMAIL, AUTH_PASSWORD } from './config.js';
+import { BACKEND_URL } from './config.js';
+import { createAuthHeader } from './backend.js';
 
 function ItemImage({ picture }) {
   const [src, setSrc] = useState(() => {
@@ -14,9 +15,8 @@ function ItemImage({ picture }) {
     let cancelled = false;
     async function load() {
       try {
-        const token = btoa(`${AUTH_EMAIL}:${AUTH_PASSWORD}`);
         const resp = await fetch(`${BACKEND_URL}/data?id=${picture.id}`, {
-          headers: { Authorization: `Basic ${token}` },
+          headers: createAuthHeader(),
         });
         if (!cancelled && resp.ok) {
           const array = await resp.arrayBuffer();
@@ -52,9 +52,8 @@ export default function ItemDetails({
     let cancelled = false;
     async function load() {
       try {
-        const token = btoa(`${AUTH_EMAIL}:${AUTH_PASSWORD}`);
         const resp = await fetch(`${BACKEND_URL}/item/${id}`, {
-          headers: { Authorization: `Basic ${token}` },
+          headers: createAuthHeader(),
         });
         if (!cancelled && resp.ok) {
           const result = await resp.json();

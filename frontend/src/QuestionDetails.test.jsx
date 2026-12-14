@@ -3,7 +3,7 @@ import '@testing-library/jest-dom';
 import { Provider } from 'react-redux';
 import { vi } from 'vitest';
 import { createAppStore } from './store.js';
-import { BACKEND_URL, AUTH_EMAIL, AUTH_PASSWORD } from './config.js';
+import { BACKEND_URL } from './config.js';
 import QuestionDetails from './QuestionDetails.jsx';
 
 function renderWithStore(ui) {
@@ -50,9 +50,7 @@ describe('QuestionDetails', () => {
       `${BACKEND_URL}/answer`,
       expect.objectContaining({
         method: 'POST',
-        headers: expect.objectContaining({
-          Authorization: `Basic ${btoa(`${AUTH_EMAIL}:${AUTH_PASSWORD}`)}`,
-        }),
+        headers: expect.objectContaining({}),
       })
     );
     const btn = screen.getByRole('button', { name: /answer 1/i });

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { FaBarcode } from 'react-icons/fa';
-import { BACKEND_URL, AUTH_EMAIL, AUTH_PASSWORD } from './config.js';
+import { BACKEND_URL } from './config.js';
+import { createAuthHeader } from './backend.js';
 import ItemDetails from './ItemDetails.jsx';
 
 function ItemThumbnail({ id, info, update }) {
@@ -24,9 +25,8 @@ function ItemThumbnail({ id, info, update }) {
     let cancelled = false;
     async function load() {
       try {
-        const token = btoa(`${AUTH_EMAIL}:${AUTH_PASSWORD}`);
         const resp = await fetch(`${BACKEND_URL}/data?id=${picture.id}`, {
-          headers: { Authorization: `Basic ${token}` },
+          headers: createAuthHeader(),
         });
         if (!cancelled && resp.ok) {
           const array = await resp.arrayBuffer();
@@ -68,10 +68,9 @@ export default function Search({ onBack = () => {} }) {
 
   async function handleDelete(id) {
     try {
-      const token = btoa(`${AUTH_EMAIL}:${AUTH_PASSWORD}`);
       const resp = await fetch(`${BACKEND_URL}/item/${id}`, {
         method: 'DELETE',
-        headers: { Authorization: `Basic ${token}` },
+        headers: createAuthHeader(),
       });
       if (resp.ok) {
         setItemIds((prev) => prev.filter((itemId) => itemId !== id));
@@ -89,10 +88,9 @@ export default function Search({ onBack = () => {} }) {
   useEffect(() => {
     async function fetchItems() {
       try {
-        const token = btoa(`${AUTH_EMAIL}:${AUTH_PASSWORD}`);
         const response = await fetch(`${BACKEND_URL}/items/user`, {
           method: 'POST',
-          headers: { Authorization: `Basic ${token}` },
+          headers: createAuthHeader(),
         });
         if (response.ok) {
           const data = await response.json();
@@ -112,9 +110,8 @@ export default function Search({ onBack = () => {} }) {
     let cancelled = false;
     async function fetchDetail() {
       try {
-        const token = btoa(`${AUTH_EMAIL}:${AUTH_PASSWORD}`);
         const resp = await fetch(`${BACKEND_URL}/item/${selectedId}`, {
-          headers: { Authorization: `Basic ${token}` },
+          headers: createAuthHeader(),
         });
         if (!cancelled && resp.ok) {
           const data = await resp.json();
@@ -141,9 +138,8 @@ export default function Search({ onBack = () => {} }) {
           continue;
         }
         try {
-          const token = btoa(`${AUTH_EMAIL}:${AUTH_PASSWORD}`);
           const resp = await fetch(`${BACKEND_URL}/item/${id}`, {
-            headers: { Authorization: `Basic ${token}` },
+            headers: createAuthHeader(),
           });
           if (!cancelled && resp.ok) {
             const data = await resp.json();

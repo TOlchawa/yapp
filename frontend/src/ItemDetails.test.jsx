@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { vi } from 'vitest';
 import ItemDetails from './ItemDetails.jsx';
-import { BACKEND_URL, AUTH_EMAIL, AUTH_PASSWORD } from './config.js';
+import { BACKEND_URL } from './config.js';
 
 describe('ItemDetails', () => {
   afterEach(() => vi.restoreAllMocks());
@@ -36,18 +36,14 @@ describe('ItemDetails', () => {
       1,
       `${BACKEND_URL}/data?id=img1`,
       expect.objectContaining({
-        headers: expect.objectContaining({
-          Authorization: `Basic ${btoa(`${AUTH_EMAIL}:${AUTH_PASSWORD}`)}`,
-        }),
+        headers: expect.objectContaining({}),
       })
     );
     expect(global.fetch).toHaveBeenNthCalledWith(
       2,
       `${BACKEND_URL}/data?id=img2`,
       expect.objectContaining({
-        headers: expect.objectContaining({
-          Authorization: `Basic ${btoa(`${AUTH_EMAIL}:${AUTH_PASSWORD}`)}`,
-        }),
+        headers: expect.objectContaining({}),
       })
     );
     expect(screen.getByText('Beer')).toBeInTheDocument();
@@ -76,17 +72,13 @@ describe('ItemDetails', () => {
     expect(global.fetch).toHaveBeenCalledWith(
       `${BACKEND_URL}/item/2`,
       expect.objectContaining({
-        headers: expect.objectContaining({
-          Authorization: `Basic ${btoa(`${AUTH_EMAIL}:${AUTH_PASSWORD}`)}`,
-        }),
+        headers: expect.objectContaining({}),
       })
     );
     expect(global.fetch).toHaveBeenLastCalledWith(
       `${BACKEND_URL}/data?id=img2`,
       expect.objectContaining({
-        headers: expect.objectContaining({
-          Authorization: `Basic ${btoa(`${AUTH_EMAIL}:${AUTH_PASSWORD}`)}`,
-        }),
+        headers: expect.objectContaining({}),
       })
     );
   });

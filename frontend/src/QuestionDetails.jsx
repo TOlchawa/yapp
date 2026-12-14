@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import { BACKEND_URL, AUTH_EMAIL, AUTH_PASSWORD } from './config.js';
+import { BACKEND_URL } from './config.js';
+import { createAuthHeader } from './backend.js';
 import { backendFetch } from './backend.js';
 
 export default function QuestionDetails({ id, onBack = () => {} }) {
@@ -17,9 +18,8 @@ export default function QuestionDetails({ id, onBack = () => {} }) {
     let cancelled = false;
     async function load() {
       try {
-        const token = btoa(`${AUTH_EMAIL}:${AUTH_PASSWORD}`);
         const resp = await fetch(`${BACKEND_URL}/question/detail?id=${id}`, {
-          headers: { Authorization: `Basic ${token}` },
+          headers: createAuthHeader(),
         });
         if (!cancelled && resp.ok) {
           const data = await resp.json();
@@ -67,9 +67,8 @@ export default function QuestionDetails({ id, onBack = () => {} }) {
     let cancelled = false;
     async function load() {
       try {
-        const token = btoa(`${AUTH_EMAIL}:${AUTH_PASSWORD}`);
         const resp = await fetch(`${BACKEND_URL}/answer?questionId=${id}`, {
-          headers: { Authorization: `Basic ${token}` },
+          headers: createAuthHeader(),
         });
         if (!cancelled && resp.ok) {
           const data = await resp.json();

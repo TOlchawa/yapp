@@ -7,6 +7,7 @@ import com.memoritta.server.mapper.UserMapper;
 import com.memoritta.server.mapper.UserMapperImpl;
 import com.memoritta.server.model.Credentials;
 import com.memoritta.server.model.User;
+import com.memoritta.server.security.JwtUtil;
 import com.memoritta.server.utils.PasswordUtils;
 import com.memoritta.server.utils.UserUtils;
 import org.junit.jupiter.api.Test;
@@ -24,8 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.*;
 
-@SpringBootTest
-@ContextConfiguration(classes = {UserAccessManagerTest.Config.class, PasswordUtils.class, UserUtils.class, UserController.class, UserAccessManager.class})
+@SpringBootTest(properties = "jwt.secret=test-only-jwt-secret-with-at-least-32-bytes")
+@ContextConfiguration(classes = {UserAccessManagerTest.Config.class, PasswordUtils.class, UserUtils.class, UserController.class, JwtUtil.class, UserAccessManager.class})
 class UserAccessManagerTest {
 
     @Autowired

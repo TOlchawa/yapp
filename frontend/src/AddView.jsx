@@ -1,6 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import useBarcodeScanner from './hooks/useBarcodeScanner.js';
-import { BACKEND_URL, AUTH_EMAIL, AUTH_PASSWORD } from './config.js';
+import { BACKEND_URL } from './config.js';
+import { createAuthHeader } from './backend.js';
 
 export default function AddView({ onBack = () => {} }) {
   const {
@@ -129,10 +130,9 @@ export default function AddView({ onBack = () => {} }) {
       formData.append('barCode', barcode);
     }
     try {
-      const token = btoa(`${AUTH_EMAIL}:${AUTH_PASSWORD}`);
       const res = await fetch(`${BACKEND_URL}/item`, {
         method: 'POST',
-        headers: { Authorization: `Basic ${token}` },
+        headers: createAuthHeader(),
         body: formData,
       });
       const idText = await res.text();
@@ -144,7 +144,7 @@ export default function AddView({ onBack = () => {} }) {
         updateData.append('pictureBase64', photo.split(',')[1]);
         await fetch(`${BACKEND_URL}/item/${idText}`, {
           method: 'PUT',
-          headers: { Authorization: `Basic ${token}` },
+          headers: createAuthHeader(),
           body: updateData,
         });
         addDebug('Photo uploaded');

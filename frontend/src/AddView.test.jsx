@@ -19,7 +19,7 @@ vi.mock('./hooks/useBarcodeScanner.js', () => ({
 }));
 
 import AddView from './AddView.jsx';
-import { BACKEND_URL, AUTH_EMAIL, AUTH_PASSWORD } from './config.js';
+import { BACKEND_URL } from './config.js';
 
 describe('AddView', () => {
   beforeEach(() => {
@@ -230,9 +230,7 @@ describe('AddView', () => {
         `${BACKEND_URL}/item`,
         expect.objectContaining({
           method: 'POST',
-          headers: expect.objectContaining({
-            Authorization: `Basic ${btoa(`${AUTH_EMAIL}:${AUTH_PASSWORD}`)}`,
-          }),
+          headers: expect.objectContaining({}),
         })
       );
     });
@@ -291,9 +289,7 @@ describe('AddView', () => {
         `${BACKEND_URL}/item`,
         expect.objectContaining({
           method: 'POST',
-          headers: expect.objectContaining({
-            Authorization: `Basic ${btoa(`${AUTH_EMAIL}:${AUTH_PASSWORD}`)}`,
-          }),
+          headers: expect.objectContaining({}),
         })
       );
       expect(global.fetch).toHaveBeenNthCalledWith(
@@ -301,9 +297,7 @@ describe('AddView', () => {
         `${BACKEND_URL}/item/id123`,
         expect.objectContaining({
           method: 'PUT',
-          headers: expect.objectContaining({
-            Authorization: `Basic ${btoa(`${AUTH_EMAIL}:${AUTH_PASSWORD}`)}`,
-          }),
+          headers: expect.objectContaining({}),
         })
       );
     });

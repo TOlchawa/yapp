@@ -1,25 +1,42 @@
 package com.memoritta.server.security;
 
-import io.jsonwebtoken.*;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
+import io.jsonwebtoken.JwtParser;
+import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
-import java.security.Key;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Date;
 
 @Component
 public class JwtUtil {
-    private static final String SECRET = "Q+FQIAMDM+KevA+A3qnUiHO0eo27QB3tm2ahv3WqDlw="; // min. 32 znaki
-    private static final Key SECRET_KEY = Keys.hmacShaKeyFor(SECRET.getBytes());
+    private static final Duration TOKEN_TTL = Duration.ofHours(10);
 
-    // Generuje token JWT
+    private final SecretKey secretKey;
+
+    @Autowired
+    public JwtUtil(@Value("${jwt.secret}") String secret) {
+        this(Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8)));
+    }
+
+    JwtUtil(SecretKey secretKey) {
+        this.secretKey = secretKey;
+    }
+
     public String generateToken(String username) {
+        Instant now = Instant.now();
         return Jwts.builder()
                 .subject(username)
-                .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60 * 10)) // 10h
-                .signWith(SECRET_KEY)
+                .issuedAt(Date.from(now))
+                .expiration(Date.from(now.plus(TOKEN_TTL)))
+                .signWith(secretKey, Jwts.SIG.HS256)
                 .compact();
     }
 
@@ -28,7 +45,11 @@ public class JwtUtil {
     }
 
     public boolean validateToken(String token, String username) {
-        return extractUsername(token).equals(username) && !isTokenExpired(token);
+        try {
+            return extractUsername(token).equals(username) && !isTokenExpired(token);
+        } catch (JwtException | IllegalArgumentException e) {
+            return false;
+        }
     }
 
     private boolean isTokenExpired(String token) {
@@ -37,10 +58,8 @@ public class JwtUtil {
 
     private Claims getClaims(String token) {
         JwtParser parser = Jwts.parser()
-                .verifyWith((SecretKey) SECRET_KEY)
+                .verifyWith(secretKey)
                 .build();
-
         return parser.parseSignedClaims(token).getPayload();
     }
-
 }

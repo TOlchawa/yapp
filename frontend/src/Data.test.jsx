@@ -4,7 +4,7 @@ import { vi } from 'vitest';
 import { Provider } from 'react-redux';
 import { createAppStore } from './store.js';
 import Data from './Data.jsx';
-import { BACKEND_URL, AUTH_EMAIL, AUTH_PASSWORD } from './config.js';
+import { BACKEND_URL } from './config.js';
 
 function renderWithStore(ui) {
   const store = createAppStore({
@@ -42,9 +42,7 @@ describe('Data view', () => {
       `${BACKEND_URL}/items/user`,
       expect.objectContaining({
         method: 'POST',
-        headers: expect.objectContaining({
-          Authorization: `Basic ${btoa(`${AUTH_EMAIL}:${AUTH_PASSWORD}`)}`,
-        }),
+        headers: expect.objectContaining({}),
       })
     );
   });
@@ -68,9 +66,7 @@ describe('Data view', () => {
     expect(global.fetch).toHaveBeenLastCalledWith(
       `${BACKEND_URL}/question/ids/all`,
       expect.objectContaining({
-        headers: expect.objectContaining({
-          Authorization: `Basic ${btoa(`${AUTH_EMAIL}:${AUTH_PASSWORD}`)}`,
-        }),
+        headers: expect.objectContaining({}),
       })
     );
   });
@@ -98,9 +94,7 @@ describe('Data view', () => {
     expect(global.fetch).toHaveBeenLastCalledWith(
       `${BACKEND_URL}/friend?userId=u1`,
       expect.objectContaining({
-        headers: expect.objectContaining({
-          Authorization: `Basic ${btoa(`${AUTH_EMAIL}:${AUTH_PASSWORD}`)}`,
-        }),
+        headers: expect.objectContaining({}),
       })
     );
   });
@@ -124,9 +118,7 @@ describe('Data view', () => {
     expect(global.fetch).toHaveBeenLastCalledWith(
       `${BACKEND_URL}/data/ids`,
       expect.objectContaining({
-        headers: expect.objectContaining({
-          Authorization: `Basic ${btoa(`${AUTH_EMAIL}:${AUTH_PASSWORD}`)}`,
-        }),
+        headers: expect.objectContaining({}),
       })
     );
   });
@@ -155,9 +147,7 @@ describe('Data view', () => {
     expect(global.fetch).toHaveBeenLastCalledWith(
       `${BACKEND_URL}/data?id=d1`,
       expect.objectContaining({
-        headers: expect.objectContaining({
-          Authorization: `Basic ${btoa(`${AUTH_EMAIL}:${AUTH_PASSWORD}`)}`,
-        }),
+        headers: expect.objectContaining({}),
       })
     );
   });

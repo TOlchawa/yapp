@@ -1,6 +1,6 @@
 server:
-  port: 9090
-  log: "/home/yapp/server/yapp.log"
+  port: ${SERVER_PORT:9090}
+  log: ${SERVER_LOG:/tmp/yapp.log}
 
 logging:
   level:
@@ -9,23 +9,21 @@ logging:
 
 spring:
   security:
-    oauth2:
-      resourceserver:
-        jwt:
-          public-key-location: classpath:public.pem
     user:
-      name: admin
-      password: admin
+      name: ${BACKEND_USERNAME}
+      password: ${BACKEND_PASSWORD}
   data:
     redis:
-      host: localhost
-      port: 6379
-      password: qazxsw123
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
       database: 0
     mongodb:
-      uri: "mongodb://user:qazxsw123@localhost:27017/yapp-db?authSource=admin"
+      uri: ${MONGODB_URI:mongodb://localhost:27017/yapp-db}
       auto-index-creation: true
 
+jwt:
+  secret: ${JWT_SECRET}
 
 serverConfig:
   version: "1.0.0"
@@ -38,12 +36,13 @@ management:
   endpoints:
     web:
       exposure:
-        include: info, health, metrics, env
+        include: info, health, metrics
   endpoint:
     health:
-      show-details: always
+      show-details: when-authorized
+
 openai:
-  url: "https://api.openai.com/v1"
-  api-key: "${OPENAI_API_KEY:changeme}"
-  organization: "org-n9AnfI7a4lvpGr50hbypFLxB"
-  project: "proj_5ODKT8ABkqMtUdXihb10kbIX"
+  url: ${OPENAI_URL:https://api.openai.com/v1}
+  api-key: ${OPENAI_API_KEY:}
+  organization: ${OPENAI_ORGANIZATION:}
+  project: ${OPENAI_PROJECT:}

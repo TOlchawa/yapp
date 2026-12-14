@@ -110,6 +110,15 @@ public class UserControllerIT {
         assertThat(nickname).isEqualTo("NewUser");
         assertThat(returnedEmail).isEqualTo(emailAddress);
 
+        String jwtToken = response.path("jwtToken");
+        assertThat(jwtToken).isNotBlank();
+        given()
+                .header("Authorization", "Bearer " + jwtToken)
+                .when()
+                .get("/question/ids/all")
+                .then()
+                .statusCode(200);
+
         // Walidacja UUID
         UUID userId = UUID.fromString(userIdStr);
         assertThat(userId).isNotNull();

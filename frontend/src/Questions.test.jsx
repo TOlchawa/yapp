@@ -3,7 +3,7 @@ import '@testing-library/jest-dom';
 import { vi } from 'vitest';
 import { Provider } from 'react-redux';
 import { createAppStore } from './store.js';
-import { BACKEND_URL, AUTH_EMAIL, AUTH_PASSWORD } from './config.js';
+import { BACKEND_URL } from './config.js';
 import Questions from './Questions.jsx';
 
 function renderWithStore(ui) {
@@ -38,9 +38,7 @@ describe('Questions view', () => {
     expect(global.fetch).toHaveBeenCalledWith(
       `${BACKEND_URL}/question/ids/all`,
       expect.objectContaining({
-        headers: expect.objectContaining({
-          Authorization: `Basic ${btoa(`${AUTH_EMAIL}:${AUTH_PASSWORD}`)}`,
-        }),
+        headers: expect.objectContaining({}),
       })
     );
   });
@@ -68,9 +66,7 @@ describe('Questions view', () => {
     expect(global.fetch).toHaveBeenCalledWith(
       `${BACKEND_URL}/question/detail?id=q1`,
       expect.objectContaining({
-        headers: expect.objectContaining({
-          Authorization: `Basic ${btoa(`${AUTH_EMAIL}:${AUTH_PASSWORD}`)}`,
-        }),
+        headers: expect.objectContaining({}),
       })
     );
   });

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import { BACKEND_URL, AUTH_EMAIL, AUTH_PASSWORD } from './config.js';
+import { BACKEND_URL } from './config.js';
+import { createAuthHeader } from './backend.js';
 import QuestionDetails from './QuestionDetails.jsx';
 import { getDisplaySummary } from './summaryUtils.js';
 
@@ -16,8 +17,7 @@ export default function Questions({ onBack = () => {} }) {
     let cancelled = false;
     async function load() {
       try {
-        const token = btoa(`${AUTH_EMAIL}:${AUTH_PASSWORD}`);
-        const headers = { Authorization: `Basic ${token}` };
+        const headers = createAuthHeader();
         const resp = await fetch(`${BACKEND_URL}/question/ids/all`, {
           headers,
         });

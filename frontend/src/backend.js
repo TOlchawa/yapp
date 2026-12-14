@@ -1,8 +1,17 @@
-import { BACKEND_URL, AUTH_EMAIL, AUTH_PASSWORD } from './config.js';
+import { BACKEND_URL } from './config.js';
+
+let authToken = null;
+
+export function setAuthToken(token) {
+  authToken = typeof token === 'string' && token ? token : null;
+}
+
+export function clearAuthToken() {
+  authToken = null;
+}
 
 export function createAuthHeader() {
-  const token = btoa(`${AUTH_EMAIL}:${AUTH_PASSWORD}`);
-  return { Authorization: `Basic ${token}` };
+  return authToken ? { Authorization: `Bearer ${authToken}` } : {};
 }
 
 export async function backendFetch(path, options = {}) {
@@ -12,12 +21,10 @@ export async function backendFetch(path, options = {}) {
   return response;
 }
 
-// Fetch a single item using the path-based endpoint.
 export function getItemById(id) {
   return backendFetch(`/item/${encodeURIComponent(id)}`);
 }
 
-// Fetch friend relations for the given user ID.
 export function getFriends(userId) {
   return backendFetch(`/friend?userId=${encodeURIComponent(userId)}`);
 }

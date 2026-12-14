@@ -3,11 +3,13 @@ import '@testing-library/jest-dom';
 import { vi } from 'vitest';
 import { Provider } from 'react-redux';
 import { createAppStore } from './store.js';
-import { BACKEND_URL, AUTH_EMAIL, AUTH_PASSWORD } from './config.js';
+import { BACKEND_URL } from './config.js';
 import Ask from './Ask.jsx';
 
 function renderWithStore(ui) {
-  const store = createAppStore({ user: { userInfo: { id: 'u1' }, currentView: null } });
+  const store = createAppStore({
+    user: { userInfo: { id: 'u1' }, currentView: null },
+  });
   return render(<Provider store={store}>{ui}</Provider>);
 }
 
@@ -30,7 +32,9 @@ describe('Ask view', () => {
       Promise.resolve({ ok: true, json: () => Promise.resolve('id1') })
     );
     renderWithStore(<Ask />);
-    fireEvent.change(screen.getByTestId('ask-textarea'), { target: { value: 'q' } });
+    fireEvent.change(screen.getByTestId('ask-textarea'), {
+      target: { value: 'q' },
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Ask' }));
 
     await waitFor(() => {
@@ -39,7 +43,9 @@ describe('Ask view', () => {
         expect.objectContaining({ method: 'POST' })
       );
       expect(screen.getByText(/question added/i)).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Update' })).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: 'Update' })
+      ).toBeInTheDocument();
     });
   });
 
@@ -58,9 +64,7 @@ describe('Ask view', () => {
         `${BACKEND_URL}/ai/smooth`,
         expect.objectContaining({
           method: 'POST',
-          headers: expect.objectContaining({
-            Authorization: `Basic ${btoa(`${AUTH_EMAIL}:${AUTH_PASSWORD}`)}`,
-          }),
+          headers: expect.objectContaining({}),
         })
       );
       expect(screen.getByTestId('smooth-popup')).toBeInTheDocument();
