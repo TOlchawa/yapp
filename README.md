@@ -1,100 +1,87 @@
-# Shared Memory Project
+# Memoritta (`yapp`)
 
-## Overview
-The **Shared Memory Project** is an open-source tool designed to facilitate the easy sharing of information. Inspired by real-life challenges in remembering and organizing information (like beer preferences and sharing them with friends), this project aims to act as a "shared memory" system with mobile support for convenience.
+A full-stack shared-memory prototype for saving, organizing, and sharing information. The application includes user accounts, items, friends, questions, AI-assisted answers, and a mobile-friendly React interface.
 
-This project is being developed as a showcase of skills and as a practical tool for personal use. It also serves as a way to enjoy the development process while leveraging the power of AI tools like ChatGPT and GitHub Copilot.
+**Status:** personal project under active development, not a finished production service.
 
----
+## Tech stack
 
-## Features
-- **Information Sharing:** A centralized system for storing and sharing information.
-- **Mobile-Friendly:** Designed with mobile applications in mind for ease of use.
-- **Open Source:** Built with collaboration in mind, allowing contributions from others.
-- **Learning-Oriented:** Created as a platform for experimenting with new technologies and gaining practical experience.
-- **Item Removal:** Delete items when they are no longer needed.
+- Java 21 and Spring Boot;
+- React, Redux, and Vite;
+- MongoDB and Redis;
+- Maven, npm, and GitHub Actions.
 
----
+## Quick start
 
-## Motivation
-This project was born from the need for:
-- Simplifying the sharing of occasional but useful information.
-- Solving real-world problems while showcasing development skills.
-- Creating something enjoyable and meaningful without commercial pressure.
-
-## Tech Stack
-- **Programming Language:** Java and JavaScript
-- **Frameworks:** Spring Boot on the backend and React with Vite on the frontend
-- **AI Tools:** ChatGPT, GitHub Copilot
-- **Deployment:** [Your hosting solution, e.g., AWS, Netlify, Vercel]
-
----
-
-## Getting Started
-
-### Prerequisites
-- Java 21+
-- Maven 3.8.1+
-
-### Installation
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/TOlchawa/yapp
-   ```
-
-Run `scripts/setup-maven.sh` to install Maven if needed.
-
-### Camera Preview
-The web camera works only over HTTPS or on `localhost`.
-Give the browser permission to use the camera.
-
-### Code Formatting
-Run the following command in `frontend` to format React files:
+### 1. Clone
 
 ```bash
-npm run format
+git clone https://github.com/TOlchawa/yapp.git
+cd yapp
 ```
 
-## API Documentation
-You can explore the REST API using the online Swagger UI:
-[https://memoritta.com/swagger-ui/index.html](https://memoritta.com/swagger-ui/index.html)
+### 2. Start the backend
 
-To open the Swagger UI directly, visit https://memoritta.com/swagger-ui/index.html.
+Requirements: JDK 21, Maven 3.8+, MongoDB, and Redis. Configure local database connections in `server/src/main/resources/application.yml`; see [server/README.md](server/README.md) for Redis, CORS, and OpenAI settings.
 
-## Deployment with GitHub Actions
+```bash
+cd server
+mvn spring-boot:run
+```
 
-The project uses GitHub Actions to deploy the backend and frontend.
+The backend listens on `http://localhost:9090` by default.
 
-Workflows:
+### 3. Start the frontend
 
-- `.github/workflows/deploy-prod.yml` runs when you create a `release/*` branch.
-- `.github/workflows/deploy-on-merge.yml` runs when a branch named `release/*` is created.
-- `.github/workflows/restart-services.yml` runs whenever code is pushed to `main`.
+In a second terminal:
 
-`deploy-on-merge.yml` starts when you create a `release/*` branch. It checks out the code and runs `scripts/restart-services.sh` to restart the services.
+```bash
+cd frontend
+npm ci
+npm run dev
+```
 
-All workflows expect an environment called `PROD`. To configure it:
+Vite prints the local address, normally `http://localhost:5173`. When using a local backend, point `BACKEND_URL` in `frontend/src/config.js` to `http://localhost:9090`. The camera preview requires HTTPS or `localhost` and browser permission.
 
-1. In your repository, open **Settings → Environments** and create `PROD`.
-2. In `PROD` add these *secrets*:
-   - `SSH_USER`
-   - `SSH_PASSWORD`
-   - `SSH_HOST`
-3. Add these *variables*:
-   - `SERVER_HOME`
-   - `FRONTEND_HOME`
-   - `SERVER_SCRIPT`
-   - `FRONTEND_SCRIPT`
+## Tests and build
 
-`restart-services.yml` reads these values and passes them to `scripts/restart-services.sh` to restart the services on your server whenever `main` is updated.
-The script uses a lock file on the server so only one restart runs at a time.
-If another run holds the lock, the script waits up to 30 seconds plus a random 10–30 seconds before giving up.
+Frontend:
 
-## Automating Releases
+```bash
+cd frontend
+npm test
+npm run test:coverage
+npm run build
+```
 
-Run `scripts/release.sh` to tag a new version and create a GitHub release.
-The script collects commit messages since the last tag, bumps the version
-according to commit type, pushes the tag, and (if `gh` is installed) creates
-a release with the changelog.
+Backend unit tests:
 
-Make the script executable once with `chmod +x scripts/release.sh`.
+```bash
+mvn -pl server -am test
+```
+
+Integration tests use the `IT` suffix and require a running local application with its dependencies. See [server/README.md](server/README.md).
+
+## API documentation
+
+With the backend running locally, open:
+
+**[http://localhost:9090/swagger-ui/index.html](http://localhost:9090/swagger-ui/index.html)**
+
+The previously published online Swagger URL is no longer advertised because it does not currently provide the API documentation.
+
+## Project documentation
+
+- [Frontend setup and features](frontend/README.md)
+- [Backend setup, integrations, and API notes](server/README.md)
+- [Project manifest](MANIFEST.md)
+
+## Deployment and releases
+
+GitHub Actions workflows cover builds, tests, and server deployment. Production workflows use the `PROD` environment and repository secrets/variables; see `.github/workflows/` for their triggers and requirements.
+
+`scripts/release.sh` collects commit messages, selects the next version, creates a tag, and uses GitHub CLI for a release when available. No public release is published yet.
+
+## License
+
+Licensed under [Apache License 2.0](LICENSE).
