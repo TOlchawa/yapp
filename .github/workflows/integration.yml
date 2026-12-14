@@ -8,17 +8,12 @@ on:
 jobs:
   build-test:
     runs-on: ubuntu-latest
-    environment: PROD
     services:
       mongo:
         image: mongo:7.0.21
 
         ports:
           - 27017:27017
-        env:
-          MONGO_INITDB_ROOT_USERNAME: user
-          MONGO_INITDB_ROOT_PASSWORD: qazxsw123
-          MONGO_INITDB_DATABASE: yapp-db
         options: >-
           --health-cmd "mongosh --eval 'db.runCommand(\"ping\")'" --health-interval 10s --health-timeout 5s --health-retries 5
       redis:
@@ -53,6 +48,10 @@ jobs:
         run: mvn -B -pl server -am package
 
       - name: Start server
+        env:
+          JWT_SECRET: ci-only-jwt-secret-not-used-outside-ephemeral-tests
+          BACKEND_USERNAME: admin
+          BACKEND_PASSWORD: admin
         run: |
           java -jar server/target/server-1.0-SNAPSHOT.jar &
           echo $! > server.pid

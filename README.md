@@ -22,12 +22,17 @@ cd yapp
 
 ### 2. Start the backend
 
-Requirements: JDK 21, Maven 3.8+, MongoDB, and Redis. Configure local database connections in `server/src/main/resources/application.yml`; see [server/README.md](server/README.md) for Redis, CORS, and OpenAI settings.
+Requirements: JDK 21, Maven 3.8+, MongoDB, and Redis. Credentials and signing secrets are read from environment variables, never stored in the repository. For a local development instance:
 
 ```bash
 cd server
+export BACKEND_USERNAME='local-dev'
+export BACKEND_PASSWORD='choose-a-local-password'
+export JWT_SECRET="$(openssl rand -base64 48)"
 mvn spring-boot:run
 ```
+
+By default the server connects to `mongodb://localhost:27017/yapp-db` and Redis at `localhost:6379` without a password. Override `MONGODB_URI`, `REDIS_HOST`, `REDIS_PORT`, and `REDIS_PASSWORD` when needed. See [server/README.md](server/README.md) for CORS and optional OpenAI settings.
 
 The backend listens on `http://localhost:9090` by default.
 
@@ -80,7 +85,9 @@ The previously published online Swagger URL is no longer advertised because it d
 
 GitHub Actions workflows cover builds, tests, and server deployment. Production workflows use the `PROD` environment and repository secrets/variables; see `.github/workflows/` for their triggers and requirements.
 
-`scripts/release.sh` collects commit messages, selects the next version, creates a tag, and uses GitHub CLI for a release when available. No public release is published yet.
+`scripts/release.sh` collects commit messages, selects the next version, creates a tag, and uses GitHub CLI for a release when available.
+
+Server restarts are run manually through the **Restart services** workflow. Production SSH uses `SSH_PRIVATE_KEY` and `SSH_KNOWN_HOSTS`; password-based SSH and disabled host verification are no longer supported. The production process must provide `BACKEND_USERNAME`, `BACKEND_PASSWORD`, `JWT_SECRET`, and the appropriate database/OpenAI environment variables.
 
 ## License
 
