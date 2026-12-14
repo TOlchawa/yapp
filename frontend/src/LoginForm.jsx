@@ -25,40 +25,26 @@ import Logs from './Logs.jsx';
 
 import { BACKEND_URL, AUTH_EMAIL, AUTH_PASSWORD } from './config.js';
 
+function clearLegacyCredentialCookies() {
+  document.cookie = 'email=; Max-Age=0; path=/';
+  document.cookie = 'password=; Max-Age=0; path=/';
+}
+
 export default function LoginForm({ onLogin }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [remember, setRemember] = useState(false);
   const [message, setMessage] = useState('');
   const [showSignup, setShowSignup] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [autoLogin, setAutoLogin] = useState(false);
   const [serverVersion, setServerVersion] = useState('');
   const userInfo = useSelector((state) => state.user.userInfo);
   const currentView = useSelector((state) => state.user.currentView);
   const dispatch = useDispatch();
 
   useEffect(() => {
-    const matchEmail = document.cookie.match(/(?:^|;)\s*email=([^;]+)/);
-    const matchPassword = document.cookie.match(/(?:^|;)\s*password=([^;]+)/);
-    if (matchEmail) {
-      setEmail(decodeURIComponent(matchEmail[1]));
-      setRemember(true);
-    }
-    if (matchPassword) {
-      setPassword(decodeURIComponent(matchPassword[1]));
-    }
-    if (matchEmail && matchPassword) {
-      setAutoLogin(true);
-    }
+    // Remove credentials saved by earlier versions. Never read them back into the form.
+    clearLegacyCredentialCookies();
   }, []);
-
-  useEffect(() => {
-    if (autoLogin && email && password) {
-      handleSubmit({ preventDefault: () => {} });
-      setAutoLogin(false);
-    }
-  }, [autoLogin, email, password]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -75,13 +61,7 @@ export default function LoginForm({ onLogin }) {
       }
       const data = await response.json();
       dispatch(setUserInfo(data.user));
-      if (remember) {
-        document.cookie = `email=${encodeURIComponent(email)}; path=/`;
-        document.cookie = `password=${encodeURIComponent(password)}; path=/`;
-      } else {
-        document.cookie = 'email=; Max-Age=0; path=/';
-        document.cookie = 'password=; Max-Age=0; path=/';
-      }
+      clearLegacyCredentialCookies();
       if (onLogin) {
         onLogin(data.user);
       }
@@ -116,11 +96,9 @@ export default function LoginForm({ onLogin }) {
   }
 
   function handleLogout() {
-    document.cookie = 'email=; Max-Age=0; path=/';
-    document.cookie = 'password=; Max-Age=0; path=/';
+    clearLegacyCredentialCookies();
     setEmail('');
     setPassword('');
-    setRemember(false);
     dispatch(setUserInfo(null));
     dispatch(setCurrentView(null));
   }
@@ -152,6 +130,7 @@ export default function LoginForm({ onLogin }) {
             <input
               data-testid="email-input"
               type="email"
+              autoComplete="username"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
@@ -162,6 +141,7 @@ export default function LoginForm({ onLogin }) {
               <input
                 data-testid="password-input"
                 type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
@@ -174,15 +154,6 @@ export default function LoginForm({ onLogin }) {
                 {showPassword ? <MdVisibilityOff /> : <MdVisibility />}
               </button>
             </span>
-          </label>
-          <label>
-            <input
-              data-testid="remember-checkbox"
-              type="checkbox"
-              checked={remember}
-              onChange={(e) => setRemember(e.target.checked)}
-            />
-            Remember me
           </label>
           <button type="submit">Login</button>
           {message && !userInfo && <p>{message}</p>}
@@ -235,21 +206,21 @@ export default function LoginForm({ onLogin }) {
                   <MdQuestionAnswer /> Questions
                 </button>
               </div>
-                <div>
-                  <button onClick={() => dispatch(setCurrentView('friends'))}>
-                    <MdGroup /> Friends
-                  </button>
-                </div>
-                <div>
-                  <button onClick={() => dispatch(setCurrentView('data'))}>
-                    <MdStorage /> Data
-                  </button>
-                </div>
-                <div>
-                  <button onClick={() => dispatch(setCurrentView('logs'))}>
-                    <MdSubject /> Logs
-                  </button>
-                </div>
+              <div>
+                <button onClick={() => dispatch(setCurrentView('friends'))}>
+                  <MdGroup /> Friends
+                </button>
+              </div>
+              <div>
+                <button onClick={() => dispatch(setCurrentView('data'))}>
+                  <MdStorage /> Data
+                </button>
+              </div>
+              <div>
+                <button onClick={() => dispatch(setCurrentView('logs'))}>
+                  <MdSubject /> Logs
+                </button>
+              </div>
               <footer className="view-footer">
                 <button
                   type="button"

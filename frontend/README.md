@@ -36,10 +36,11 @@ tools.
 ### Configuration
 Change the backend API address in `src/config.js` if your server runs on a different host or port.
 
-### Login Cookies
-The login form has a **Remember me** option. When checked, the app stores your
-email and password in browser cookies so the inputs are pre-filled next time.
-When both cookies exist, the form submits automatically on load.
+### Login Credentials
+The app never stores email addresses or passwords in browser cookies or local storage.
+Legacy credential cookies are deleted when the login form loads. The form supports the
+browser's password manager through the standard `username` and `current-password`
+autocomplete attributes.
 
 ### Barcode Scanning
 This app ships with a custom React hook `useBarcodeScanner`. It uses the `@zxing/browser` library to read barcodes from the camera. The hook is not used yet but you can import it and render a `video` element with the provided `ref` when you want to scan codes.

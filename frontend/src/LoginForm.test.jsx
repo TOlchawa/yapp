@@ -28,7 +28,15 @@ describe('LoginForm', () => {
     renderWithProvider(<LoginForm />);
     expect(screen.getByTestId('email-input')).toBeInTheDocument();
     expect(screen.getByTestId('password-input')).toBeInTheDocument();
-    expect(screen.getByTestId('remember-checkbox')).toBeInTheDocument();
+    expect(screen.queryByTestId('remember-checkbox')).not.toBeInTheDocument();
+    expect(screen.getByTestId('email-input')).toHaveAttribute(
+      'autocomplete',
+      'username'
+    );
+    expect(screen.getByTestId('password-input')).toHaveAttribute(
+      'autocomplete',
+      'current-password'
+    );
   });
 
   it('toggles password visibility', () => {
@@ -93,7 +101,7 @@ describe('LoginForm', () => {
     expect(screen.getByText('Server version: 1.0.0')).toBeInTheDocument();
   });
 
-  it('stores credentials in cookies when remember is checked', async () => {
+  it('never stores credentials in cookies when logging in', async () => {
     const mockResponse = {
       user: { nickname: 'name', email: 'user@example.com', id: '1' },
       jwtToken: 'token',
@@ -113,21 +121,25 @@ describe('LoginForm', () => {
     fireEvent.change(screen.getByTestId('password-input'), {
       target: { value: 'secret' },
     });
-    fireEvent.click(screen.getByTestId('remember-checkbox'));
     fireEvent.click(screen.getByRole('button', { name: /login/i }));
 
-    await waitFor(() => {
-      expect(document.cookie).toMatch(/email=user%40example.com/);
-      expect(document.cookie).toMatch(/password=secret/);
-    });
+    await screen.findByRole('button', { name: 'Add' });
+    expect(document.cookie).not.toMatch(/email=/);
+    expect(document.cookie).not.toMatch(/password=/);
   });
 
-  it('prefills inputs from cookies on load', () => {
-    document.cookie = 'email=foo%40example.com';
-    document.cookie = 'password=bar';
+  it('deletes legacy credential cookies without reading them or auto-logging in', () => {
+    global.fetch = vi.fn();
+    document.cookie = 'email=foo%40example.com; path=/';
+    document.cookie = 'password=bar; path=/';
+
     renderWithProvider(<LoginForm />);
-    expect(screen.getByTestId('email-input')).toHaveValue('foo@example.com');
-    expect(screen.getByTestId('password-input')).toHaveValue('bar');
+
+    expect(screen.getByTestId('email-input')).toHaveValue('');
+    expect(screen.getByTestId('password-input')).toHaveValue('');
+    expect(document.cookie).not.toMatch(/email=/);
+    expect(document.cookie).not.toMatch(/password=/);
+    expect(global.fetch).not.toHaveBeenCalled();
   });
 
   it('shows signup option when login fails and creates account', async () => {
@@ -237,7 +249,7 @@ describe('LoginForm', () => {
     }
   );
 
-  it('logs out and clears cookies', async () => {
+  it('logs out and returns to an empty login form', async () => {
     const mockResponse = {
       user: { nickname: 'Nick', email: 'user@example.com', id: '1' },
       jwtToken: 'token',
