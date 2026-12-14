@@ -44,6 +44,9 @@ class UserControllerTest {
     @Autowired
     private UserAccessManager userAccessManager;
 
+    @Autowired
+    private JwtUtil jwtUtil;
+
 
     @Test
     @DisplayName("createUser should encrypt password and resolve nickname")
@@ -75,6 +78,8 @@ class UserControllerTest {
         assertThat(authUser).extracting("user")
                 .extracting("id", "nickname", "email")
                 .containsExactly(userDao.getId(), resolvedNickname, email);
+        assertThat(jwtUtil.extractUsername(authUser.getJwtToken()))
+                .isEqualTo(userDao.getId().toString());
 
         verify(userRepository).save(any());
         verify(userRepository, times(2)).findByEmail(anyString());

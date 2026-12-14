@@ -38,7 +38,7 @@ public class UserController {
         User user = userAccessManager.authenticateAndFetchUser(credentials.getEmail(), credentials.getPassword());
         AuthenticatedUser authenticatedUser = AuthenticatedUser.builder()
                 .user(user)
-                .jwtToken(jwtUtil.generateToken(user.getEmail()))
+                .jwtToken(jwtUtil.generateToken(user.getId().toString()))
                 .build();
         return authenticatedUser;
     }
